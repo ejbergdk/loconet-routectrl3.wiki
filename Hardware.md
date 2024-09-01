@@ -8,3 +8,8 @@ If you already have a suitable AVR programmer and prior experience with making c
 If you are not up to making everything from the ground up, I can recommend the [AVR128DA48 Curiosity Nano evaluation kit](https://www.microchip.com/en-us/development-tool/dm164151). It has an integrated programmer/debugger and a USB serial connection. You'll still have to solder on a few resistors and one transistor, or use it in a solderless breadboard.
 
 [[/images/DSC_2049_web.jpg|schematic]]
+
+You'll need two resistors of 4K7 (4.7 kOhm) and one resistor of 51K (51 kOhm). One general-purpose low-power NPN transistor is also needed. I use a BC547B as they are widely available in Europe. In the US a 2N2222 or 2N3904 is probably easier to get your hands on.
+Remember to make a connection between PA1 and PA7.
+
+With the development board solution, you need to have the USB cable connected to power the board. It isn't supplied from Loconet.
