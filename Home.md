@@ -24,6 +24,6 @@ The first version was made back in 2007 in AVR assembler and running on an ATMeg
 
 Later that same year, I rewrote some of the code to be more generalized and reusable, and that was called version 2. It was still in assembler and a nightmare to maintain, especially after being away from it for some time.
 
-Fast forward to 2022, where I start working on this project: Route Controller v3. It is a complete rewrite in C, using more modern hardware and the [Loconet library](https://github.com/ejbergdk/loconet-avrda) I made a year earlier. Of course family, work and life in general always use up most of ones time, but in 2024 I believed this project was in a state where it could be published.
+Fast forward to 2022, where I started working on this project: Route Controller v3. It is a complete rewrite in C, using more modern hardware and the [Loconet library](https://github.com/ejbergdk/loconet-avrda) I made a year earlier. Of course family, work and life in general always use up most of ones time, but in 2024 I believed this project was in a state where it could be published.
 
 Now I "only" need to write up some documentation so you have a chance to find out how this stuff works.
