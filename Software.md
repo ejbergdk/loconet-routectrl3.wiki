@@ -41,16 +41,16 @@ First you should verify that the code is actually running on the AVR. Connect a 
 
 Now you are ready to add the functionality you want. I recommend you add one or more new .c files that'll hold your code. This will make it easier to get future updates from this repo, without destroying your additions.
 
-## Send a switch command
-The most common action you likely is going to do, is to send a switch command to the Loconet bus. First you need to include route.h:  
+## Send a switch request
+The most common action you likely is going to do, is to send a switch request to the Loconet bus. First you need to include route.h:  
 `#include "route.h"`  
-This include has most of the functionality you'll need to create routes and send commands to your layout. To send a switch command, use `route_send_sw(uint16_t adr, bool opt);`  
+This include has most of the functionality you'll need to create routes and send commands to your layout. To send a switch request, use `route_send_sw(uint16_t adr, bool opt);`  
 Example: Set switch (or signal) 28 to green:  
 `route_send_sw(28, SW_G);`  
-You can send many such commands right after each other. The commands will be queued up and sent with proper intervals in order not to overflow your command central. The `opt` parameter determines the switch direction (or signal aspect). You can use SW_R and SW_G.
+You can send many such requests right after each other. The requests will be queued up and sent with proper intervals in order not to overflow your command central. The `opt` parameter determines the switch direction (or signal aspect). You can use SW_R and SW_G.
 
 ## Send a feedback report
-Similarly as sending a switch command, you can just as easily send a feedback report using `route_send_fb(uint16_t adr, bool opt);`  
+Similarly as sending a switch request, you can just as easily send a feedback report using `route_send_fb(uint16_t adr, bool opt);`  
 Example: Report that feedback address 42 is occupied:  
 `route_send_fb(42, FB_OCCUPIED);`  
 Here, `opt` can be FB_OCCUPIED and FB_FREE.
@@ -81,8 +81,23 @@ This is all that is needed. Let's go through it bit for bit:
 * Then we define a new function that has the actions we want to be done. In this case setting signal 56 to red. The name of the function can be whatever you like, but it must be a static void function and have a single uint16_t parameter. The parameter (here called `num`) will have the feedback address that caused the function to be called. This isn't used in this simple example, but it can be useful in more advanced scenarios where several different feedback addresses can call the same function
 * Finally `FEEDBACK_OCC` tells the compiler that we want the function "lets_do_this" to be called when contact track 49 becomes occupied. Similarly, if you want something to happen when the track is freed instead, you use `FEEDBACK_FREE` instead.
 
-### Do an action when receiving a switch command
-tbd
+### Do an action when receiving a switch request
+You can also do actions when receiving a switch request, just like when receiving a feedback report as described above. You need to include `sw_handler.h` and use SWITCH_REQ instead of FEEDBACK_OCC/FEEDBACK_FREE. Let's have a look at an example:
+```
+#include "route.h"
+#include "sw_handler.h"
+
+// Function with the actions to do
+static void switch17_actions(uint16_t adr, bool dir)
+{
+    // Add whatever actions you like to perform here
+}
+
+// Set up a monitor on switch address 17, and call the function above when it happens
+SWITCH_REQ(17, switch17_actions);
+```
+At first glance, this example is very similar to the previous feedback example, but there are a few important differences.  
+The function must now take **two** parameters: A uint16_t holding the address that caused the function to be called, and a bool containing the direction the switch was commanded (SW_R / SW_G). Unlike for the feedback handler, which has separate FEEDBACK_OCC and FEEDBACK_FREE macros, the SWITCH_REQ macro calls the same function for both SW_R and SW_G, hence the need for the extra parameter.
 
 # Library reference
 tbd
