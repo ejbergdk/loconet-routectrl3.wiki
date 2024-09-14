@@ -11,7 +11,8 @@ Some knowledge of AVR microcontrollers and C code is required.
 
 # Index
 [Hardware](https://github.com/ejbergdk/loconet-routectrl3/wiki/Hardware): Hardware needed for this project.  
-[Software](https://github.com/ejbergdk/loconet-routectrl3/wiki/Software): Description of the software in detail.  
+[Software](https://github.com/ejbergdk/loconet-routectrl3/wiki/Software): Introduction to the software.  
+[Library Reference](https://github.com/ejbergdk/loconet-routectrl3/wiki/Library-reference): Technical description of the software library.
 [Examples](https://github.com/ejbergdk/loconet-routectrl3/wiki/Examples): Implementation examples.  
 
 # History
