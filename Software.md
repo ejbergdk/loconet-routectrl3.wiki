@@ -101,12 +101,84 @@ The function must now take **two** parameters: A uint16_t holding the address th
 
 ## The route concept
 Now we've reached the core functionality of this project: Routes.  
-A route is the process of moving a train from one specific spot to another specific spot on your layout. Consider this simple station with two platforms (P1 and P2), one entry (A) and one exit (B):
+A route is the process of moving a train from one specific spot to another specific spot on your layout, preferably without colliding with another train along the way. If all possible movements on the layout are defined as routes, then we can say which routes aren't allowed to be active at the same time, thereby preventing collisions.
+
+A route goes through some steps when used:
+
+* First, a route must be requested from somewhere. This can be by automation (a contact track) or by manual input from a control panel.
+* When a route is requested, it starts to monitor all the conflicting routes.
+* Once all conflicting routes are inactive, the requested route is activated. This trigger a function callback, where you have defined what needs to happen to make the train go through this route.
+* When some sort of feedback (usually a contact track) indicates that the train has passed through the route, it should free the route. The route then trigger another function callback, where you can clean up signals and so on.
+* Routes can also make a cancel callback, trigger other routes and perform delayed actions, but that is only used for more advanced setups. Let's not worry about this now.
+
+### Route example
+Consider this simple station with two platforms (P1 and P2), one entry (A) and one exit (B):
 
 ![station1](images/station1.png)
+
+(s are signals, w are switches/turnouts and K are contact tracks, all with their respective addresses)
 
 There are 4 possible routes:
 1. From A to P1
 2. From A to P2
 3. From P1 to B
 4. From P2 to B
+We will have a closer look at route 1, going from A to platform P1.
+
+First we write the actions that should be performed when activating and freeing the route into two functions, and then defining the route with its constraints.
+```
+static void route1_act(void)
+{
+    // Set switches to get from A to P1
+    route_send_sw(10, SW_G);
+    route_send_sw(9, SW_G);
+    // Set signal at A to green
+    route_send_sw(103, SW_G);
+}
+
+static void route1_free(void)
+{
+    // Set signal at A to red
+    route_send_sw(103, SW_R);
+}
+
+ROUTE(1, route1_act, route1_free, NULL, 2, 3);
+```
+There is a lot going on here, but it isn't as bad as it looks.
+
+* The first function (route1_act) contains what needs to happen when the route is activated. Two switches are set to get the train from A, through w10 and w9 to P1. Then sets the signal s103 to green to allow the train to move.
+* The second function (route1_free) is called when the route is freed. It just sets signal s103 back to red.
+* Lastly, the route is defined with the ROUTE macro. It takes several parameters:
+  - First parameter is the route number. It can be from 0 to 199, or higher if you have changed the MAXROUTES define as described earlier.
+  - Second parameter is the function you want to run when this route is activated.
+  - Third parameter is the function you want to run when this route is freed.
+  - Fourth parameter is the function you want to run when this route is cancelled. We don't use that in this example, and instead of a function, you can write NULL to indicate there is no function to call.
+  - The rest of the parameters are the constraints. It is a list of routes, that conflicts with this one. Here we won't allow route 1 to activate if route 2 or 3 is already active. You can add as many routes as you like to the constraint list. You can also omit the constraint list entirely.
+
+That was the definition of route 1, but we are not done yet. We still need to activate and free the route.  
+Activation could come from a control panel. Let's say that a button on such a panel sends feedback 501 when pressed.  
+Freeing should happen as soon as the train has moved past all switches along the route. In this example that is when the train has passed contact track K41.
+```
+// Feedback 501
+static void fb501occupied(uint16_t num)
+{
+    // Control panel wants to activate route 1
+    route_request(1);
+}
+
+FEEDBACK_OCC(501, fb501occupied);
+
+// Contact track K41 is freed
+static void k41free(uint16_t num)
+{
+    // Train has passed K41. Free route 1
+    route_free(1);
+}
+
+FEEDBACK_FREE(41, k41free);
+```
+And now we are done. Route 1 should now work as intended. Now we just need to do similar work for routes 2, 3 and 4, and that is it for this small station.
+
+Of course a real model train layout is going to be bigger and much more complex than this. To inspire you (or scare you off), this is the route and feedback definitions for my 4.5 meter long layout:  
+[ctrl_routetables.c](https://github.com/ejbergdk/loconet-routectrl3/blob/ejberg/active-layout/routectrl3/ctrl_routetables.c)  
+[ctrl_feedbacktables.c](https://github.com/ejbergdk/loconet-routectrl3/blob/ejberg/active-layout/routectrl3/ctrl_feedbacktables.c)
