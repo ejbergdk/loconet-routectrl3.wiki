@@ -76,9 +76,9 @@ static void lets_do_this(uint16_t num)
 // Set up a monitor on feedback address 49 occupied, and call the function above when it happens
 FEEDBACK_OCC(49, lets_do_this);
 ```
-This is all that is needed. Let's go through it bit for bit:  
+This is all that is needed. Let's go through it step by step:  
 * First we include the two .h files needed. If you don't know C programming, you only do this once at the top of your .c file.
-* Then we define a new function that has the actions we want to be done. In this case setting signal 56 to red. The name of the function can be whatever you like, but it must be a static void function and have a single uint16_t parameter. The parameter (here called `num`) will have the feedback address that caused the function to be called. This isn't used in this simple example, but it can be useful in more advanced scenarios where several different feedback addresses can call the same function
+* Then we define a new function that has the actions we want to be done. In this case setting signal 56 to red. The name of the function can be whatever you like, but it must be a static void function and have a single uint16_t parameter. The parameter (here called `num`) will have the feedback address that caused the function to be called. This isn't used in this simple example, but it can be useful in more advanced scenarios where several different feedback addresses can call the same function.
 * Finally `FEEDBACK_OCC` tells the compiler that we want the function "lets_do_this" to be called when contact track 49 becomes occupied. Similarly, if you want something to happen when the track is freed instead, you use `FEEDBACK_FREE` instead.
 
 ### Do an action when receiving a switch request
@@ -100,4 +100,5 @@ At first glance, this example is very similar to the previous feedback example, 
 The function must now take **two** parameters: A uint16_t holding the address that caused the function to be called, and a bool containing the direction the switch was commanded (SW_R / SW_G). Unlike for the feedback handler, which has separate FEEDBACK_OCC and FEEDBACK_FREE macros, the SWITCH_REQ macro calls the same function for both SW_R and SW_G, hence the need for the extra parameter.
 
 ## The route concept
-tbd
+Now we've reached the core functionality of this project: Routes.  
+A route is the process of moving a train from one specific spot to another specific spot on your layout. TBD
