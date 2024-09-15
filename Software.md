@@ -106,7 +106,7 @@ A route is the process of moving a train from one specific spot to another speci
 A route goes through some steps when used:
 
 * First, a route must be requested from somewhere. This can be by automation (a contact track) or by manual input from a control panel.
-* When a route is requested, it starts to monitor all the conflicting routes.
+* When a route is requested, it starts to monitor conflicting routes, called constraints.
 * Once all conflicting routes are inactive, the requested route is activated. This trigger a function callback, where you have defined what needs to happen to make the train go through this route.
 * When some sort of feedback (usually a contact track) indicates that the train has passed through the route, it should free the route. The route then trigger another function callback, where you can clean up signals and so on.
 * Routes can also make a cancel callback, trigger other routes and perform delayed actions, but that is only used for more advanced setups. Let's not worry about this now.
