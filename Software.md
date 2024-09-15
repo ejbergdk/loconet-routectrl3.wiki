@@ -104,3 +104,9 @@ Now we've reached the core functionality of this project: Routes.
 A route is the process of moving a train from one specific spot to another specific spot on your layout. Consider this simple station with two platforms (P1 and P2), one entry (A) and one exit (B):
 
 ![station1](images/station1.png)
+
+There are 4 possible routes:
+1. From A to P1
+2. From A to P2
+3. From P1 to B
+4. From P2 to B
