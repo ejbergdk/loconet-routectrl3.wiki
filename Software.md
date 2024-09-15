@@ -101,4 +101,6 @@ The function must now take **two** parameters: A uint16_t holding the address th
 
 ## The route concept
 Now we've reached the core functionality of this project: Routes.  
-A route is the process of moving a train from one specific spot to another specific spot on your layout. TBD
+A route is the process of moving a train from one specific spot to another specific spot on your layout. Consider this simple station with two platforms (P1 and P2), one entry (A) and one exit (B):
+
+![station1](images/station1.png)
