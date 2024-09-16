@@ -16,7 +16,7 @@ tbd
 
 # main.c
 The main entry point.
-## int main(void)
+## main()
 Main is the start of the entire program. It sets up the internal clock to 24 MHz, and, if configured, enables the external 32.768 kHz crystal. Then it initializes other parts of the software, enables interrupts and finally runs the mainloop.
 
 # mmi.c / .h
@@ -44,11 +44,11 @@ This takes care of the UART communication for the debug shell. Everything writte
 # test_cmds.c
 Various test commands.  
 A collection of test commands that didn't naturally belong anywhere else. Mostly they are leftovers from earlier software development. They can (and probably should) be deleted some day.
-## void inCmd(uint8_t argc, char *argv[])
+## inCmd()
 Debug command to send an OPC_INPUT_REP to Loconet.
-## void swCmd(uint8_t argc, char *argv[])
+##  swCmd()
 Debug command to send an OPC_SW_REQ to Loconet.
-## void timeCmd(uint8_t argc, char *argv[])
+## timeCmd()
 Debug command to measure the execution time of another debug command. Just put `time` in front of the command to measure. Execution time is given in ticks (see ticks.c).
 
 # ticks.c / .h
