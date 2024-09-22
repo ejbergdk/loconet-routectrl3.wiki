@@ -17,7 +17,7 @@ Open the project solution file `loconet-routectrl3.atsln` in Studio 7, and you s
 
 ## Other ways
 If running on anything else than Windows, you are more or less on your own. Hopefully you know how to do this already. You should use AVR-GCC, and you'll need to know this:  
-This project uses a custom linker script ([avrxmega4.x](https://github.com/ejbergdk/loconet-routectrl3/blob/main/routectrl3/avrxmega4.x)) that you'll need to inform the linker about. This is done with the command line option `-T <linkerfile>`.
+This project uses two linker script augmentation files ([routetables.ld](https://github.com/ejbergdk/loconet-routectrl3/blob/main/routectrl3/routetables.ld) and [lib/avr-shell-cmd/cmdtables.ld](https://github.com/ejbergdk/avr-shell-cmd/blob/main/cmdtables.ld)) that you'll need to inform the linker about. This is done with the command line option `-Wl,-T <linkerfile>`.
 
 ## Preprocessor macro defines
 Some preprocessor macros must be set globally (with the `-D` command line option, or in Studio 7 `Debug -> routectrl3 Properties -> Toolchain -> AVR/GNU C Compiler -> Symbols`). Others are optional. Here is a list of the most important ones:
