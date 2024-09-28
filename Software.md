@@ -123,8 +123,8 @@ There are 4 possible routes:
 2. From A to P2
 3. From P1 to B
 4. From P2 to B
-We will have a closer look at route 1, going from A to platform P1.
 
+We will have a closer look at route 1, going from A to platform P1.  
 First we write the actions that should be performed when activating and freeing the route into two functions, and then defining the route with its constraints.
 ```
 static void route1_act(void)
