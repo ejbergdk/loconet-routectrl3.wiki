@@ -14,7 +14,46 @@ This is in no way essential to the operation of the rest of the software. It can
 
 ---
 # fb_handler.c / .h
-tbd
+Feedback handler.  
+Receiving and processing feedback reports from Loconet is done here. If you want to do something when a train enters or leaves a contact track, you should use the macros and functions in this header file.
+
+## FEEDBACK_OCC()
+Feedback Occupied macro. Use this to register a callback function that you want to run when a certain feedback address is reporting occupied. The callback function includes a parameter with the address of the feedback that caused the callback.
+
+Example:
+```
+#include "fb_handler.h"
+#include "route.h"
+
+// Function with the actions to do
+static void lets_do_this(uint16_t num)
+{
+    // Set signal 56 to red
+    route_send_sw(56, SW_R);
+}
+
+// Set up a monitor on feedback address 49 occupied, and call the function above when it happens
+FEEDBACK_OCC(49, lets_do_this);
+```
+
+More than one macro may use the same callback function.  
+It is also possible to make more than one macro with the same address, but different callback functions. However, you can't control the order these callbacks will be run.
+
+## FEEDBACK_FREE()
+Feedback Free macro. The same as FEEDBACK_OCC(), except it runs the callback when the feedback address reports the track is free, instead of occupied.
+
+## FEEDBACK_RANGE_OCC()
+Feedback Range Occupied macro. The same as FEEDBACK_OCC(), but it takes both a start and an end address. All feedback addresses between the start and end addresses (both inclusive) will activate the callback function.
+
+## FEEDBACK_RANGE_FREE()
+Feedback Range Free macro. The same as FEEDBACK_RANGE_OCC() but for free instead of occupied reports.
+
+## fb_handler_set_state()
+**Do not use!** Sets the state of a feedback address. It is used internally by other parts of the controller.
+
+## fb_handler_get_state()
+Gets the state of a feedback address. If you need to know if a certain feedback address is free or occupied, but you don't need to get all state changes with callbacks, use this function. It returns true if the address given is occupied, false if it is free.  
+There is one caveat. At power up, all feedback addresses are assumed to be free, until a feedback report says otherwise. Some feedback modules (if not all) does **not** automatically report occupied addresses at startup. Some modules can be asked to send its status with a certain switch address.
 
 ---
 # main.c
@@ -24,7 +63,11 @@ Main is the start of the entire program. It sets up the internal clock to 24 MHz
 
 ---
 # mmi.c / .h
-tbd
+Monkey machine interface.  
+A small and _very_ simple user interface, consisting of one pushbutton and one led (the ones already present on the Curiosity Nano board). The purpose of this is for the user to see and adjust the "operating level" of the controller. The "operating level" is just a number between 0 and 4 and can be used to whatever you like.  
+I use it to set the level of automation that I want my layout to operate at. Level 0 is fully manual, where I have to activate all routes by hand. Level 1 automates some simple routes where there are no alternatives. Level 2 automates most of my layout, except entering and exiting my main station. And so on up to level 4 where my entire layout is operated fully automatic, including driving into the main station, waiting for some time at the platform, and then continues out of the station. Depending on my mood on the day, I have an easy way to set how much I want to be involved in controlling the traffic.
+
+This mmi probably should not have been included on the main branch in the first place. Its functionality is very specific to the way I use this controller. I may move it out of the main branch some sunny day.
 
 ---
 # route.c / .h
