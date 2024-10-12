@@ -29,6 +29,7 @@ Some preprocessor macros must be set globally (with the `-D` command line option
 | LNPACKET_SIZE_MAX=6 | Set this to limit the Loconet packet length to max 6 bytes. This saves ram space. Don't do it if you need support for long Loconet packets |
 | LNPACKET_CNT=16 | Set to determine the maximum number of Loconet packets that can be processed at the same time. Defaults to 8 if not set |
 | LNSTAT | Set to collect statistical data on Loconet communication. Read stat with shell command `ln s` |
+| LNECHO | If set, all Loconet packets sent from this module will be received and processed as if it was sent from any other module on the Loconet bus. If **not** set, packets sent from this module will **not** cause a reception of them |
 | ROUTE_DEBUG | If set, debug info about route handling is printed on the serial shell. Handy when writing/testing new routes |
 | FEEDBACK_ADR_MAX=192 | If set, limits the feedback address range to the given number. This can save some ram. Defaults to the full 4096 addresses if not set |
 | SW_ADR_MAX=400 | If set, limits the switch address range to the given number. This can save some ram. Defaults to the full 2048 addresses if not set |
