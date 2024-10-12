@@ -83,7 +83,41 @@ Queueing functionality for switch and feedback commands. Used by `route.c`. Do n
 
 ---
 # sw_handler.c / .h
-tbd
+Switch handler.  
+Receiving and processing switch requests from Loconet is done here. If you want to do something when someone/something sends a switch request, you should use the macros and functions in this header file.
+
+## SWITCH_REQ()
+Switch Request macro. Use this to register a callback function that you want to run when a certain switch address is activated. The callback function includes two parameters with the address of the switch that caused the callback and the direction the switch.
+
+Example:
+```
+#include "route.h"
+#include "sw_handler.h"
+
+// Function with the actions to do
+static void example(uint16_t num, bool dir)
+{
+    // Set signal 120 to green if switch 42 is set to R
+    if (dir == SW_R)
+        route_send_sw(120, SW_G);
+}
+
+// Set up a monitor on switch address 42, and call the function above when it happens
+SWITCH_REQ(42, example);
+```
+
+More than one macro may use the same callback function.  
+It is also possible to make more than one macro with the same address, but different callback functions. However, you can't control the order these callbacks will be run.
+
+## SWITCH_REQ_RANGE()
+Switch Request Range macro. The same as SWITCH_REQ(), but it takes both a start and an end address. All switch addresses between the start and end addresses (both inclusive) will activate the callback function.
+
+## sw_handler_set_state()
+**Do not use!** Sets the state of a switch address. It is used internally by other parts of the controller.
+
+## sw_handler_get_state()
+Gets the state of a switch address. If you need to know the direction of a certain switch address, but you don't need to get all state changes with callbacks, use this function. It returns SW_R (false) or SW_G (true).  
+There is one caveat. At power up, all switch addresses are set to SW_R, until a switch request says otherwise.
 
 ---
 # switch_queue.c / .h
