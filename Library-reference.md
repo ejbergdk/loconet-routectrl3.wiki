@@ -141,15 +141,16 @@ Get current state for a route.
 Check if a route definition exists for a given route number.
 
 ## route_send_sw()
-Send switch request. Switch requests and feedback reports (see below) are queued up and sent with an appropriate interval.
+Send switch request. Switch requests and feedback reports (see below) are queued up and sent with an appropriate intervals.
 
 ## route_send_sw_prio()
 Send switch request before any other in the queue.
 
 ## route_send_fb()
+Send feedback report. Feedback reports and switch requests (see above) are queued up and sent with an appropriate intervals.
 
 ## route_send_fb_prio()
-
+Send feedback report before any other in the queue.
 
 ---
 # route_cmd.c
