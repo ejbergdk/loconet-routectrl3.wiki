@@ -71,7 +71,85 @@ This mmi probably should not have been included on the main branch in the first 
 
 ---
 # route.c / .h
-tbd
+Route handling.  
+This implements the route functionality, that is the main feature of this whole project. A route is the process of moving a train from one specific spot to another specific spot on your layout, preferably without colliding with another train along the way. If all possible movements on the layout are defined as routes, then we can say which routes aren't allowed to be active at the same time, thereby preventing collisions.
+
+## Route states
+A route has 4 different states that it goes through:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Free
+    Free --> AwaitCstr: route_request()
+    AwaitCstr --> AwaitExe: No constraints blocking
+    AwaitCstr --> Free: route_cancel()
+    AwaitExe --> Active: Call activate CB
+    Active --> Free: route_free()<br />Call free CB
+    Active --> Free: route_cancel()<br />Call cancel CB
+```
+
+When a route is in the `Free` state, it is not in use. All routes start in this state at power on.
+
+Calling `route_request()` will transition the route to `AwaitCstr` (Await Constraint). Routes can have a constraint list, that should have all conflicting routes and feedbacks. The route will stay in this state until all constraints are resolved. Once that happens, the route will change state to `AwaitExe`.
+
+`AwaitExe` will call the `Activate callback` and then go to the `Active` state.
+
+The route will stay in `Active` state until either `route_free()` or `route_cancel()` is called, at which time either `Free callback` or `Cancel callback` is called, and the route goes back to `Free`.
+
+## ROUTE()
+`ROUTE(num, act, fre, can, ...)`  
+Route creation macro. It takes at least 4 parameters:
+* num: Route number. A unique number between 0 and MAXROUTES-1. Every route must have its own number.
+* act: Activate callback function pointer. The function you want to run when the route is activated. Set to NULL if not used.
+* fre: Free callback function pointer. The function you want to run when the route is freed. Set to NULL if not used.
+* can: Cancel callback function pointer. The function you want to run when the route is cancelled. Set to NULL if not used.
+* ...: Optional list of constraints for this route.
+
+## CSTR_RT()
+Route constraint.  
+Create a route constraint in the constraint list. Not needed. Numbers in the list without any CSTR_ wrapper, is automatically considered a route constraint.
+
+## CSTR_FB()
+Feedback constraint.  
+Create a feedback constraint in the constraint list.
+
+## route_request()
+Request a route to be activated. It won't activate until all constraints are resolved. You may call `route_request()` more than once without consequence, but the route will only activate once.
+
+## route_free()
+Free an active route. If this function is called without the route being active, it does nothing.
+
+## route_cancel()
+Cancel a route. If called when a route is waiting for constraints, the route is just set back to free. If the route is active, the cancel callback is called and the route is set to free.
+
+## route_forceactive()
+Route is immediately marked as active, without calling the activate callback or checking constraints. Should only be used during initialization.
+
+## route_kill()
+Route is immediately marked as free, without calling the free or cancel callback.
+
+## route_delay_add()
+Register a function to be called at a later time. Use this to create delayed actions in route callbacks.
+
+## route_delay_cancel()
+Cancel delayed functions belonging to a specific route.
+
+## route_state()
+Get current state for a route.
+
+## route_exists()
+Check if a route definition exists for a given route number.
+
+## route_send_sw()
+Send switch request. Switch requests and feedback reports (see below) are queued up and sent with an appropriate interval.
+
+## route_send_sw_prio()
+Send switch request before any other in the queue.
+
+## route_send_fb()
+
+## route_send_fb_prio()
+
 
 ---
 # route_cmd.c
@@ -132,30 +210,39 @@ This takes care of the UART communication for the debug shell. Everything writte
 # test_cmds.c
 Various test commands.  
 A collection of test commands that didn't naturally belong anywhere else. Mostly they are leftovers from earlier software development. They can (and probably should) be deleted some day.
+
 ## inCmd()
 Debug command to send an OPC_INPUT_REP to Loconet.
+
 ##  swCmd()
 Debug command to send an OPC_SW_REQ to Loconet.
+
 ## timeCmd()
 Debug command to measure the execution time of another debug command. Just put `time` in front of the command to measure. Execution time is given in ticks (see ticks.c).
 
 ---
 # ticks.c / .h
 A simple set of timing-related functions. Provides the system tick count. That is how many ticks has passed since program startup. The tick counter is a 32-bit counter that counts up by one, 1024 times per second. The counter will wrap around to 0 after 48.5 days. The ticks system uses the inbuilt RTC peripheral, and thus doesn't use up a regular timer/counter.
+
 ## ticks_t
 The type of the ticks counter. In essence just an unsigned 32-bit int.
+
 ## ticks_get()
 Function that returns the current value of the ticks counter.
+
 ## ticks_elapsed()
 Function that takes one ticks_t parameter (usually a timestamp) and returns the time elapsed since that timestamp (also in ticks).
+
 ## TICKS_FROM_MS() and TICKS_FROM_SEC()
 Macros to convert milliseconds or seconds to ticks.
 
 ---
 # timer.c / .h
 Simple timer implementation. Create timers that'll call functions at a later time.
+
 ## timer_cb
 Function prototype for timer callbacks. This is the format of the functions that you'll want the timer to call.
+
 ## timer_add()
 `int8_t timer_add(ticks_t timeout, timer_cb *cb, void *ctx);`  
 Add a timer that will call another function at a specific time in the future. It takes three parameters:
