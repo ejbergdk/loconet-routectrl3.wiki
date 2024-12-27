@@ -1,5 +1,3 @@
-Under construction. Please be patient.
-
 # Initial remarks
 Most of the software blocks described here has two common functions, a xxx_init(void) and a xxx_update(void).  
 The init function is called once at startup, before interrupts are enabled, and is used to initialize local variables, set up peripherals etc.  
@@ -128,12 +126,6 @@ Route is immediately marked as active, without calling the activate callback or 
 ## route_kill()
 Route is immediately marked as free, without calling the free or cancel callback.
 
-## route_delay_add()
-Register a function to be called at a later time. Use this to create delayed actions in route callbacks.
-
-## route_delay_cancel()
-Cancel delayed functions belonging to a specific route.
-
 ## route_state()
 Get current state for a route.
 
@@ -155,6 +147,24 @@ Send feedback report before any other in the queue.
 ---
 # route_cmd.c
 Debug command (route) for easy testing of routes without having the controller connected to a fully operational layout.
+
+---
+# route_delay.c / .h
+Create delays in route functions. Works similarly to `timer.c`, but uses route number instead of context pointer.
+
+## route_delay_cb
+Function prototype for route delay callbacks. This is the format of the functions that you'll want to be delayed.
+
+## route_delay_add()
+`void route_delay_add(uint16_t timeout, route_delay_cb *cb, routenum_t num);`  
+Register a function to be called at a later time. Use this to create delayed actions in route callbacks. It takes three parameters:
+* timeout: The time to wait before calling the callback function, in seconds.
+* *cb: Pointer to the callback function, that you want to run.
+* num: The route number that adds the delay. This number will be delivered to the callback function.
+
+## route_delay_cancel()
+`void route_delay_cancel(routenum_t num);`  
+Cancel delayed functions belonging to a specific route.
 
 ---
 # route_queue.c / .h
