@@ -253,6 +253,7 @@ Simple timer implementation. Create timers that'll call functions at a later tim
 
 ## timer_cb
 Function prototype for timer callbacks. This is the format of the functions that you'll want the timer to call.
+If you want a timer inside a route, have a look at `route_delay.c / .h` instead.
 
 ## timer_add()
 `int8_t timer_add(ticks_t timeout, timer_cb *cb, void *ctx);`  
