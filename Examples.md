@@ -16,4 +16,4 @@ Routes can be requested more than once, but it will only call its activate callb
 As soon as a feedback reports occupied, we will request a route activation. The route will activate immediately, as it has no constraints. The route activate callback can be used to do whatever you want to do when the feedback is occupied.  
 The feedback free report however, will be delayed by 2 seconds. If another occupy is received within the 2 seconds (contact bounce), the delay is cancelled and the route remains in its active state. Only after 2 seconds without further feedback reports, will the route be freed.
 
-This example [example_contact_bounce.c](https://github.com/ejbergdk/loconet-routectrl3/blob/examples/routectrl3/example_contact_bounce.c) demonstrates this technique on feedback address 1 to 8, which will trigger route 101 to 108 respectively.
+The example [example_contact_bounce.c](https://github.com/ejbergdk/loconet-routectrl3/blob/examples/routectrl3/example_contact_bounce.c) demonstrates this technique on feedback address 1 to 8, which will trigger route 101 to 108 respectively.
