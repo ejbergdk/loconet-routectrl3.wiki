@@ -37,5 +37,5 @@ Just as with the EERAM, these also connect to the AVR via I2C bus on pins PA2 an
 
 ### Enable use of non-volatile RAM
 If you connect an EERAM or FRAM to the Route Controller, you need to enable support for it in the software.  
-You must define the symbol "NVRAM" among the other preprocessor macros. [See here](/Software#preprocessor-macro-defines) for more details.  
+You must define the symbol "NVRAM" among the other preprocessor macros. [See here](https://github.com/ejbergdk/loconet-routectrl3/wiki/Software#preprocessor-macro-defines) for more details.  
 If you use the FRAM MB85RC04 or MB85RC16 specifically, you must also add the symbol "NVRAM_BYTEADR", as these two use a slightly different addressing scheme. Do NOT add this symbol if you use any of the other supported EERAM or FRAM chips.
